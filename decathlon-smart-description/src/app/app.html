@@ -1,18 +1,72 @@
-import { Component, inject } from '@angular/core';
-import { SmartProductService } from './services/smart-product.service';
-import { SportLevel } from './models/product.model';
+@let p = store.currentProduct();
 
-@Component({
-  selector: 'app-root',
-  standalone: true,
-  templateUrl: './app.html',
-  styleUrl: './app.css'
-})
-export class App {
-  readonly store = inject(SmartProductService);
-  readonly levels: { id: SportLevel; label: string }[] = [
-    { id: 'beginner', label: 'Débutant' },
-  { id: 'regular', label: 'Pratiquant' },
-{ id: 'expert', label: 'Expert' }
-];
-}
+<header>
+  <nav aria-label="Produits">
+    @for (prod of store.products(); track prod.id) {
+      <button type="button" (click)="store.selectProduct(prod.id)" [attr.aria-pressed]="prod.id === p.id">
+        {{ prod.name }}
+      </button>
+    }
+  </nav>
+
+  <fieldset>
+    <legend>Mon niveau</legend>
+    @for (lvl of levels; track lvl.id) {
+      <label>
+        <input type="radio" name="level" [checked]="store.userLevel() === lvl.id" (change)="store.setUserLevel(lvl.id)" />
+        {{ lvl.label }}
+      </label>
+    }
+  </fieldset>
+
+  <button type="button" (click)="store.toggleCleanReading()" [attr.aria-pressed]="store.cleanReadingMode()">
+    Lecture épurée
+  </button>
+</header>
+
+<main [class.clean]="store.cleanReadingMode()">
+  <h1>{{ p.name }}</h1>
+  <p>{{ p.brand }} · {{ p.price }} €</p>
+  <p>{{ store.adaptedPitch() }}</p>
+
+  @switch (p.layout) {
+    @case ('everyday') {
+      <section aria-labelledby="t-simple">
+        <h2 id="t-simple">Lots & résistance</h2>
+        <p>Lot de {{ p.packOptions?.join(', ') }} paires</p>
+        <p>{{ p.durabilityNote }}</p>
+      </section>
+    }
+    @case ('technical') {
+      <section aria-labelledby="t-geo">
+        <h2 id="t-geo">Guide des tailles</h2>
+        <table>
+          <thead><tr><th scope="col">Taille</th><th scope="col">Votre taille</th></tr></thead>
+          <tbody>
+            @for (g of p.geometry; track g.label) {
+              <tr><th scope="row">{{ g.label }}</th><td>{{ g.value }} {{ g.unit }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+      <section aria-labelledby="t-comp">
+        <h2 id="t-comp">Composants</h2>
+        <dl>
+          @for (c of p.components; track c.label) {
+            <dt>{{ c.label }}</dt><dd>{{ c.value }} {{ c.unit }}</dd>
+          }
+        </dl>
+        <p>Atelier : {{ p.workshopAvailable ? 'disponible' : 'indisponible' }}</p>
+      </section>
+    }
+  }
+
+  <section aria-labelledby="t-avis">
+    <h2 id="t-avis">Avis</h2>
+    <ul>
+      @for (r of store.sortedReviews(); track r.author) {
+        <li><strong>{{ r.author }}</strong> ({{ r.rating }}/5) : {{ r.comment }}</li>
+      }
+    </ul>
+  </section>
+</main>
