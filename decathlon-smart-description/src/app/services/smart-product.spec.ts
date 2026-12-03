@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { SmartProduct } from './smart-product';
+import { SmartProductService } from './smart-product';
 
-describe('SmartProduct', () => {
-  let service: SmartProduct;
+describe('SmartProductService', () => {
+  let service: SmartProductService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(SmartProduct);
+    service = TestBed.inject(SmartProductService);
   });
 
   it('should be created', () => {
