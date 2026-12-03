@@ -1,50 +1,95 @@
 @let p = store.currentProduct();
 
-<header>
-  <nav aria-label="Produits">
-    @for (prod of store.products(); track prod.id) {
-      <button type="button" (click)="store.selectProduct(prod.id)" [attr.aria-pressed]="prod.id === p.id">
-        {{ prod.name }}
+<!-- Header façon Decathlon Pro -->
+<header class="dkt-pro-header">
+  <div class="header-top">
+    <div class="logo-block">
+      <span class="logo-dkt">DECATHLON</span>
+      <span class="logo-pro">Pro</span>
+    </div>
+
+    <!-- Navigation produits intégrée dans la barre de recherche / onglets -->
+    <nav class="product-tabs" aria-label="Produits">
+      @for (prod of store.products(); track prod.id) {
+        <button
+          type="button"
+          (click)="store.selectProduct(prod.id)"
+          [attr.aria-pressed]="prod.id === p.id">
+          {{ prod.name }}
+        </button>
+      }
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn-outline-blue"
+        (click)="store.toggleCleanReading()"
+        [attr.aria-pressed]="store.cleanReadingMode()">
+        {{ store.cleanReadingMode() ? 'Affichage complet' : 'Lecture épurée' }}
       </button>
-    }
-  </nav>
+    </div>
+  </div>
 
-  <fieldset>
-    <legend>Mon niveau</legend>
-    @for (lvl of levels; track lvl.id) {
-      <label>
-        <input type="radio" name="level" [checked]="store.userLevel() === lvl.id" (change)="store.setUserLevel(lvl.id)" />
-        {{ lvl.label }}
-      </label>
-    }
-  </fieldset>
-
-  <button type="button" (click)="store.toggleCleanReading()" [attr.aria-pressed]="store.cleanReadingMode()">
-    Lecture épurée
-  </button>
+  <!-- Bandeau bleu plein Decathlon Pro avec sélecteur de profil Caméléon -->
+  <div class="blue-ribbon">
+    <div class="ribbon-inner">
+      <fieldset>
+        <legend>Profil acheteur :</legend>
+        @for (lvl of levels; track lvl.id) {
+          <label>
+            <input
+              type="radio"
+              name="level"
+              [checked]="store.userLevel() === lvl.id"
+              (change)="store.setUserLevel(lvl.id)" />
+            {{ lvl.label }}
+          </label>
+        }
+      </fieldset>
+      <span class="ribbon-info">Description adaptée automatiquement à votre pratique</span>
+    </div>
+  </div>
 </header>
 
 <main [class.clean]="store.cleanReadingMode()">
-  <h1>{{ p.name }}</h1>
-  <p>{{ p.brand }} · {{ p.price }} €</p>
-  <p>{{ store.adaptedPitch() }}</p>
+  <div class="product-top">
+    <span class="brand-tag">{{ p.brand }}</span>
+    <h1>{{ p.name }}</h1>
+    <div class="price-row">
+      <span class="price">{{ p.price }} € <small>TTC</small></span>
+      @if (p.reparabilityIndex) {
+        <span class="reparability">Indice de réparabilité : <strong>{{ p.reparabilityIndex }}/10</strong></span>
+      }
+    </div>
+  </div>
+
+  <p class="adapted-pitch">{{ store.adaptedPitch() }}</p>
 
   @switch (p.layout) {
     @case ('everyday') {
       <section aria-labelledby="t-simple">
-        <h2 id="t-simple">Lots & résistance</h2>
+        <h2 id="t-simple">Conditionnement & résistance</h2>
         <p>Lot de {{ p.packOptions?.join(', ') }} paires</p>
         <p>{{ p.durabilityNote }}</p>
       </section>
     }
     @case ('technical') {
       <section aria-labelledby="t-geo">
-        <h2 id="t-geo">Guide des tailles</h2>
+        <h2 id="t-geo">Données techniques & géométrie</h2>
         <table>
-          <thead><tr><th scope="col">Taille</th><th scope="col">Votre taille</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col">Caractéristique</th>
+              <th scope="col">Valeur</th>
+            </tr>
+          </thead>
           <tbody>
             @for (g of p.geometry; track g.label) {
-              <tr><th scope="row">{{ g.label }}</th><td>{{ g.value }} {{ g.unit }}</td></tr>
+              <tr>
+                <th scope="row">{{ g.label }}</th>
+                <td>{{ g.value }} {{ g.unit }}</td>
+              </tr>
             }
           </tbody>
         </table>
@@ -53,19 +98,28 @@
         <h2 id="t-comp">Composants</h2>
         <dl>
           @for (c of p.components; track c.label) {
-            <dt>{{ c.label }}</dt><dd>{{ c.value }} {{ c.unit }}</dd>
+            <dt>{{ c.label }}</dt>
+            <dd>{{ c.value }} {{ c.unit }}</dd>
           }
         </dl>
-        <p>Atelier : {{ p.workshopAvailable ? 'disponible' : 'indisponible' }}</p>
+        <p class="workshop-status">
+          Service Atelier Decathlon : <strong>{{ p.workshopAvailable ? 'Disponible' : 'Indisponible' }}</strong>
+        </p>
       </section>
     }
   }
 
   <section aria-labelledby="t-avis">
-    <h2 id="t-avis">Avis</h2>
+    <h2 id="t-avis">Avis vérifiés ({{ store.sortedReviews().length }})</h2>
     <ul>
       @for (r of store.sortedReviews(); track r.author) {
-        <li><strong>{{ r.author }}</strong> ({{ r.rating }}/5) : {{ r.comment }}</li>
+        <li>
+          <div class="review-meta">
+            <strong>{{ r.author }}</strong>
+            <span>{{ r.rating }}/5</span>
+          </div>
+          <p>{{ r.comment }}</p>
+        </li>
       }
     </ul>
   </section>
